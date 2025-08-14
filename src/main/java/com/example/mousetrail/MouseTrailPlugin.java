@@ -65,10 +65,26 @@ public class MouseTrailPlugin extends Plugin
         }
     };
 
+    //private void addPoint(MouseEvent e)
+    //{
+    //    trail.addFirst(new TrailPoint(e.getX(), e.getY(), System.currentTimeMillis()));
+    //}
+
     private void addPoint(MouseEvent e)
     {
-        trail.addFirst(new TrailPoint(e.getX(), e.getY(), System.currentTimeMillis()));
+        long now = System.currentTimeMillis();
+        if (!trail.isEmpty()) {
+            TrailPoint last = trail.getFirst();
+            double dx = e.getX() - last.getX();
+            double dy = e.getY() - last.getY();
+            double dist = Math.hypot(dx, dy);
+
+            if (dist > 100.0 || dist < 1.0) return; // distance filter
+            if (now - last.getTime() > 100) return; // ignore if >100ms since last point
+        }
+        trail.addFirst(new TrailPoint(e.getX(), e.getY(), now));
     }
+
 
     /** Called by overlay each frame. Also prunes expired points. */
     LinkedList<TrailPoint> getTrail()
